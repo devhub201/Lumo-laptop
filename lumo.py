@@ -1,0 +1,93 @@
+"""Lumo desktop app. Chalao: python lumo.py"""
+import os
+import sys
+import threading
+from pathlib import Path
+
+from brain import Brain
+from store import Store
+
+HERE = Path(__file__).resolve().parent
+
+
+class Api:
+    """UI (ui.html) yahan ke functions bulata hai."""
+
+    def __init__(self, store=None):
+        self._store = store or Store()
+        self._brain = Brain(self._store)
+        self._busy = threading.Lock()
+
+    def _safe(self, fn):
+        try:
+            return {"ok": True, "data": fn()}
+        except Exception as exc:  # har error screen pe dikhna chahiye
+            return {"ok": False, "error": str(exc)}
+
+    def send(self, text):
+        if text.strip().lower() in ("lumo ruk ja", "ruk ja"):
+            return self.stop()
+        if not self._busy.acquire(blocking=False):
+            return {"ok": False, "error": "Pehla kaam chal raha hai. Ruk ja dabao ya ruko."}
+        try:
+            return self._safe(lambda: self._brain.reply(text))
+        finally:
+            self._busy.release()
+
+    def stop(self):
+        self._brain.stop.set()
+        return {"ok": True, "data": "Rok raha hoon."}
+
+    def chats(self):
+        return self._safe(lambda: self._store.chats(limit=100))
+
+    def memories(self):
+        return self._safe(self._store.memories)
+
+    def forget(self, item_id):
+        return self._safe(lambda: self._store.forget(item_id))
+
+    def actions(self):
+        return self._safe(lambda: self._store.actions()[::-1][:100])
+
+    def undo(self, action_id):
+        return self._safe(lambda: self._store.undo(action_id))
+
+
+def autostart(enable):
+    script = HERE / "lumo.py"
+    if sys.platform == "win32":
+        target = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/Startup/lumo.bat"
+        python = Path(sys.executable).with_name("pythonw.exe")
+        content = f'@echo off\nstart "" "{python}" "{script}"\n'
+    elif sys.platform.startswith("linux"):
+        target = Path.home() / ".config/autostart/lumo.desktop"
+        content = f'[Desktop Entry]\nType=Application\nName=Lumo\nExec="{sys.executable}" "{script}"\n'
+    else:
+        raise SystemExit("Autostart abhi sirf Windows aur Linux pe hai.")
+    if enable:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+        print(f"Autostart on: {target}")
+    else:
+        target.unlink(missing_ok=True)
+        print("Autostart off")
+
+
+def main():
+    if "--autostart" in sys.argv:
+        value = sys.argv[-1]
+        if value not in ("on", "off"):
+            raise SystemExit("Use: python lumo.py --autostart on|off")
+        return autostart(value == "on")
+    try:
+        import webview
+    except ImportError:
+        raise SystemExit("pywebview nahi mila. Chalao: pip install -r requirements.txt")
+    webview.create_window("Lumo", str(HERE / "ui.html"), js_api=Api(), width=1280, height=800,
+                          min_size=(900, 600), background_color="#02060c")
+    webview.start()
+
+
+if __name__ == "__main__":
+    main()

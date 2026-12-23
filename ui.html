@@ -1,0 +1,143 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lumo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#02060c;color:#dcf5ff;font:15px/1.5 "DejaVu Sans",Segoe UI,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+header{position:fixed;top:26px;left:36px;right:36px;display:flex;justify-content:space-between;align-items:flex-start}
+h1{color:#5ee6ff;letter-spacing:12px;font:700 28px "DejaVu Sans Mono",monospace}
+#state{color:#6f93ad;font:13px "DejaVu Sans Mono",monospace}
+button{background:none;border:1px solid #1e506e;color:#5ee6ff;padding:7px 16px;cursor:pointer;font:13px "DejaVu Sans Mono",monospace}
+button:hover,button.on{background:#0c2a40}
+#stop{border-color:#8c3048;color:#ff8a9c}
+#panel{position:fixed;top:100px;bottom:96px;right:36px;width:min(400px,42vw);overflow-y:auto;display:none;background:#030b15ee;border-top:1px solid #1e506e;padding:14px}
+.item{padding:10px 0;border-bottom:1px solid #12304a;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.item small{display:block;color:#6f93ad}
+#talk{position:fixed;left:36px;top:100px;bottom:96px;width:min(360px,34vw);overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg:first-child{margin-top:auto}
+.user{color:#6fa8ff;text-align:right}
+.err{color:#ffbe5a}
+form{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(680px,90vw);display:flex;gap:10px}
+input{flex:1;background:#051221;border:1px solid #1e506e;border-radius:30px;color:#fff;padding:13px 22px;font:inherit;outline:none}
+input:focus{border-color:#5ee6ff}
+</style>
+<canvas id="c"></canvas>
+<header>
+  <div><h1>LUMO</h1><div id="state">ready</div></div>
+  <div><button data-tab="memories">MEMORY</button> <button data-tab="actions">LOG</button> <button id="stop">RUK JA</button></div>
+</header>
+<div id="talk"></div>
+<div id="panel"></div>
+<form id="f"><input id="q" autocomplete="off" placeholder="Lumo se kuch bhi pucho..."><button>BHEJO</button></form>
+<script>
+const $ = id => document.getElementById(id);
+let busy = false, tab = null;
+
+function add(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  d.textContent = text;
+  $('talk').appendChild(d);
+  $('talk').scrollTop = 1e9;
+}
+async function call(name, ...args) {
+  const r = await window.pywebview.api[name](...args);
+  if (!r.ok) add(r.error, 'err');
+  return r;
+}
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('q').value.trim();
+  if (!text) return;
+  if (busy && !/^(lumo )?ruk ja$/i.test(text)) return;
+  $('q').value = '';
+  add(text, 'user');
+  if (busy) return void call('stop');
+  busy = true; $('state').textContent = 'soch raha hoon...';
+  try {
+    const r = await call('send', text);
+    if (r.ok) add(r.data, 'lumo');
+  } finally {
+    busy = false; $('state').textContent = 'ready';
+    render();
+  }
+};
+$('stop').onclick = () => { call('stop'); $('state').textContent = busy ? 'rok raha hoon...' : 'ready'; };
+
+async function render() {
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('panel').style.display = tab ? 'block' : 'none';
+  if (!tab) return;
+  const which = tab, r = await call(which);
+  if (!r.ok || which !== tab) return;
+  $('panel').textContent = r.data.length ? '' : 'Abhi khaali hai.';
+  for (const x of r.data) {
+    const row = document.createElement('div');
+    row.className = 'item';
+    const info = document.createElement('div');
+    info.textContent = x.text || x.what;
+    const when = document.createElement('small');
+    when.textContent = x.date.replace('T', ' ') + (x.undone ? '  (undo ho chuka)' : '');
+    info.appendChild(when);
+    row.appendChild(info);
+    if (which === 'memories' || (x.undo && !x.undone)) {
+      const b = document.createElement('button');
+      b.textContent = which === 'memories' ? 'BHOOL JA' : 'UNDO';
+      b.onclick = async () => { await call(which === 'memories' ? 'forget' : 'undo', x.id); render(); };
+      row.appendChild(b);
+    }
+    $('panel').appendChild(row);
+  }
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = tab === b.dataset.tab ? null : b.dataset.tab; render(); });
+
+window.addEventListener('pywebviewready', async () => {
+  const r = await call('chats');
+  if (r.ok) r.data.forEach(c => add(c.text, c.role));
+});
+
+// ---- ghoomta hologram globe (ek chakkar 24 second) ----
+const cv = $('c'), g = cv.getContext('2d');
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const waves = Array.from({length: 6}, () => [[rnd()*2-1, rnd()*2-1, rnd()*2-1], 2.5 + rnd()*3, rnd()*6]);
+const dots = [];
+for (let i = 0; i < 4200; i++) {
+  const y = 1 - 2*(i+.5)/4200, r = Math.sqrt(1-y*y), t = i * Math.PI * (3 - Math.sqrt(5));
+  const p = [r*Math.cos(t), y, r*Math.sin(t)];
+  if (waves.reduce((s, [v, k, ph]) => s + Math.sin((p[0]*v[0]+p[1]*v[1]+p[2]*v[2])*k + ph), 0) > .7) dots.push(p);
+}
+function draw(ms) {
+  const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)) { cv.width = w*dpr; cv.height = h*dpr; }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const cx = w/2, cy = h/2 - 14, R = Math.min(w*.17, h*.26), a = ms/24000*2*Math.PI, ti = .35;
+  const proj = ([x, y, z]) => {
+    const X = x*Math.cos(a) + z*Math.sin(a), Z = -x*Math.sin(a) + z*Math.cos(a);
+    return [cx + X*R, cy - (y*Math.cos(ti) - Z*Math.sin(ti))*R, y*Math.sin(ti) + Z*Math.cos(ti)];
+  };
+  const glow = g.createRadialGradient(cx, cy, 0, cx, cy, R*1.7);
+  glow.addColorStop(0, busy ? '#0c6fa0aa' : '#084a7488'); glow.addColorStop(1, 'transparent');
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  g.lineWidth = 1;
+  const line = pts => { for (let i = 1; i < pts.length; i++) { const p = proj(pts[i-1]), q = proj(pts[i]);
+    g.strokeStyle = q[2] > 0 ? '#145a78' : '#071e30'; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); } };
+  const ring = f => Array.from({length: 73}, (_, i) => f(i/72*2*Math.PI));
+  for (const d of [-60, -30, 0, 30, 60]) { const l = d*Math.PI/180; line(ring(t => [Math.cos(l)*Math.cos(t), Math.sin(l), Math.cos(l)*Math.sin(t)])); }
+  for (let d = 0; d < 180; d += 30) { const l = d*Math.PI/180; line(ring(t => [Math.cos(t)*Math.cos(l), Math.sin(t), Math.cos(t)*Math.sin(l)])); }
+  for (const p of dots) { const [x, y, z] = proj(p), s = z > 0 ? 3 : 1.5;
+    g.fillStyle = `rgba(120,236,255,${z > 0 ? .3 + .7*z : .15})`; g.fillRect(x - s/2, y - s/2, s, s); }
+  g.shadowColor = '#5ee6ff'; g.shadowBlur = 24; g.strokeStyle = '#3cbee6'; g.lineWidth = 2;
+  g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke(); g.shadowBlur = 0;
+  for (const [rx, ry, rot, sp] of [[1.4, .3, -.25, 1], [1.26, .38, .42, -1]]) {
+    g.strokeStyle = '#2a7aa0'; g.lineWidth = 1; g.setLineDash([60, 12]);
+    g.beginPath(); g.ellipse(cx, cy, R*rx, R*ry, rot, 0, 7); g.stroke(); g.setLineDash([]);
+    const ex = Math.cos(a*sp)*R*rx, ey = Math.sin(a*sp)*R*ry;
+    g.fillStyle = '#e6ffff'; g.beginPath();
+    g.arc(cx + ex*Math.cos(rot) - ey*Math.sin(rot), cy + ex*Math.sin(rot) + ey*Math.cos(rot), 4, 0, 7); g.fill();
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
