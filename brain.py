@@ -135,6 +135,8 @@ class Brain:
             raise RuntimeError(f"AI server error {exc.code}: {detail}") from exc
         except urllib.error.URLError as exc:
             raise RuntimeError(f"Internet ya server tak pahunch nahi: {exc.reason}") from exc
+        except TimeoutError as exc:
+            raise RuntimeError("AI ne 90 sec mein jawab nahi diya. Dobara try karo.") from exc
 
     def _browse(self, name, args):
         if name == "browser_open":

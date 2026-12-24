@@ -7,10 +7,26 @@ def ask(question):
     return input(f"\n[CONFIRM] {question}\nHaan? (y/N): ").strip().lower() == "y"
 
 
+def show_progress(brain):
+    """Har AI request aur kaam screen pe dikhao, taaki atka hua na lage."""
+    call, run_tool = brain.call, brain.run_tool
+
+    def shown_call(messages):
+        print("  ... soch raha hoon (90 sec tak)", flush=True)
+        return call(messages)
+
+    def shown_tool(name, args):
+        print(f"  -> {name}", flush=True)
+        return run_tool(name, args)
+
+    brain.call, brain.run_tool = shown_call, shown_tool
+
+
 def main():
     store = Store()
     brain = Brain(store)
     brain.confirm = ask
+    show_progress(brain)
     print(f"Lumo ready. Data: {store.root}\n/log /yaad /exit, kaam rokne ko Ctrl+C")
     while True:
         try:
