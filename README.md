@@ -67,3 +67,15 @@ Pehli baar terminal se `ssh user@ip` karke host accept karo. Phir settings.json:
 `"sandbox_ssh": "user@ip", "sandbox_ssh_port": 22`
 `projects/sandbox` ki files VPS ke `~/lumo-sandbox` mein jaati hain. Wahan bani files wapas nahi aati.
 Is VPS pe apna production (panel, bot, customers) mat rakho. Asli VPS pe abhi test nahi hua.
+
+## VPS pe test (bina screen)
+Docker ke andar chalta hai, isliye Lumo ki galti VPS ko nahi chhuegi.
+```
+git clone https://github.com/devhub201/Lumo-laptop.git ~/Lumo-laptop
+# tests
+docker run --rm -v ~/Lumo-laptop:/app -w /app python:3.12-slim-bookworm sh -c "pip install -q playwright pillow && playwright install --with-deps chromium >/dev/null && python -B -m unittest -v"
+# baat karo
+read -rsp "Gemini key: " LUMO_API_KEY; export LUMO_API_KEY
+docker run -it --rm -e LUMO_API_KEY -v ~/Lumo-laptop:/app -v ~/lumo-data:/root/Lumo -w /app python:3.12-slim-bookworm python -B chat.py
+```
+Is mode mein UI, voice, screen dekhna, browser aur sandbox nahi chalte.
