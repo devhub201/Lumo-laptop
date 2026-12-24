@@ -1,4 +1,4 @@
-# Lumo — Phase 1
+# Lumo — Phase 1 + Phase 3
 
 Laptop wala desktop app: chat, memory, action log, undo, RUK JA, ghoomta globe.
 
@@ -20,7 +20,7 @@ Laptop wala desktop app: chat, memory, action log, undo, RUK JA, ghoomta globe.
 - Lamba kaam do → RUK JA
 
 ## Abhi kya NAHI hai
-- Voice, laptop control, commands, internet search (agle phases)
+- Voice (Phase 2), coding agent (Phase 4)
 - Memory encrypt nahi hai, plain files hain
 - RUK JA agle step ko rokta hai; chal rahi AI request khatam hone tak wait hota hai
 - Secrets chhupane wala filter har password nahi pakad sakta, password chat mein mat likho
@@ -30,3 +30,12 @@ Laptop wala desktop app: chat, memory, action log, undo, RUK JA, ghoomta globe.
 - "BHOOL JA" yaad, log aur jis chat se yaad bani use mitata hai. Doosri chat mein wahi baat dusre shabdon mein ho to CHAT > MITAO se hatao
 - Real Gemini key ke saath abhi test nahi hua; tests nakli AI se chalte hain
 - Window wala app abhi kisi asli laptop pe nahi chala; UI browser mein check hua hai
+
+## Phase 3: laptop control
+Commands, home folder ki files, app/website kholna, web search (Gemini), screen dekhna.
+
+- `command_mode: "ask"` (default): padhne wali commands ke alawa sab pe confirm
+- `command_mode: "auto"`: sirf risky commands pe confirm. **Yeh filter poora nahi hai**; koi script ya ajeeb command isse bach sakti hai
+- Command se hua kaam UNDO nahi hota; UNDO sirf file tools ka hai
+- Secret files (.ssh, .env, keys) file tools nahi chhute, par command unhe padh sakti hai: confirm box dhyan se padho
+- Laptop pe abhi check karna baaki: confirm box, command rokna (Windows), app kholna, screen capture

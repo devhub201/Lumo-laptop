@@ -96,8 +96,10 @@ def main():
         import webview
     except ImportError:
         raise SystemExit("pywebview nahi mila. Chalao: pip install -r requirements.txt")
-    webview.create_window("Lumo", str(HERE / "ui.html"), js_api=Api(), width=1280, height=800,
-                          min_size=(900, 600), background_color="#02060c")
+    api = Api()
+    window = webview.create_window("Lumo", str(HERE / "ui.html"), js_api=api, width=1280, height=800,
+                                   min_size=(900, 600), background_color="#02060c")
+    api._brain.confirm = lambda question: bool(window.create_confirmation_dialog("Lumo: confirm", question))
     webview.start()
 
 

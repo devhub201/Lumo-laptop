@@ -40,6 +40,7 @@ class Store:
         self.chat_file = self.root / "logs" / "chat.jsonl"
         self.log_file = self.root / "logs" / "actions.json"
         self.turn = None  # abhi chal rahi baat-cheet (sawaal + jawab)
+        self.home = Path.home().resolve()
 
     # --- files ----------------------------------------------------------
     def _load(self, path):
@@ -56,10 +57,22 @@ class Store:
         os.replace(tmp, path)
 
     def safe_path(self, name):
-        path = (self.projects / name).resolve()
-        if self.projects not in path.parents:
-            raise ValueError("Phase 1 mein Lumo sirf Lumo/projects ke andar files chhu sakta hai.")
+        raw = Path(name).expanduser()
+        path = (raw if raw.is_absolute() else self.projects / raw).resolve()
+        if self.projects in path.parents:
+            return path
+        if self.root == path or self.root in path.parents:
+            raise ValueError("Lumo apna memory/config/log file se nahi chhedta.")
+        if self.home not in path.parents:
+            raise ValueError("Sirf tumhare home folder ya Lumo/projects ke andar.")
+        parts = [p.lower() for p in path.parts]
+        if (any(p in (".ssh", ".gnupg", ".aws") for p in parts) or path.suffix.lower() in (".pem", ".key", ".kdbx")
+                or path.name.lower().startswith((".env", "id_rsa", "id_ed25519", "login data", "cookies"))):
+            raise ValueError("Yeh secret wali file hai, Lumo ise nahi chhuta.")
         return path
+
+    def outside_projects(self, name):
+        return self.projects not in self.safe_path(name).parents
 
     # --- memory ---------------------------------------------------------
     def memories(self):
