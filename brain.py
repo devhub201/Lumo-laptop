@@ -4,6 +4,7 @@ import os
 import threading
 import urllib.error
 import urllib.request
+from datetime import date
 
 from store import redact
 
@@ -53,11 +54,14 @@ class Brain:
         cfg["api_key"] = os.environ.get("LUMO_API_KEY") or cfg["api_key"]
         return cfg
 
-    def _count_request(self, limit):
-        from datetime import date
+    def used_today(self):
         path = self.store.root / "logs" / "usage.json"
         data = json.loads(path.read_text()) if path.exists() else {}
-        used = data.get(str(date.today()), 0)
+        return data.get(str(date.today()), 0)
+
+    def _count_request(self, limit):
+        path = self.store.root / "logs" / "usage.json"
+        used = self.used_today()
         if used >= limit:
             raise RuntimeError(f"Aaj ki limit ({limit} requests) khatam. config/settings.json mein badal sakte ho.")
         path.write_text(json.dumps({str(date.today()): used + 1}))

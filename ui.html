@@ -3,49 +3,71 @@
 <title>Lumo</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%;overflow:hidden;background:#02060c;color:#dcf5ff;font:15px/1.5 "DejaVu Sans",Segoe UI,sans-serif}
+html,body{height:100%;overflow:hidden;background:#02060c}
 canvas{position:fixed;inset:0;width:100%;height:100%}
-header{position:fixed;top:26px;left:36px;right:36px;display:flex;justify-content:space-between;align-items:flex-start}
-h1{color:#5ee6ff;letter-spacing:12px;font:700 28px "DejaVu Sans Mono",monospace}
-#state{color:#6f93ad;font:13px "DejaVu Sans Mono",monospace}
-button{background:none;border:1px solid #1e506e;color:#5ee6ff;padding:7px 16px;cursor:pointer;font:13px "DejaVu Sans Mono",monospace}
-button:hover,button.on{background:#0c2a40}
-#stop{border-color:#8c3048;color:#ff8a9c}
-#panel{position:fixed;top:100px;bottom:96px;right:36px;width:min(400px,42vw);overflow-y:auto;display:none;background:#030b15ee;border-top:1px solid #1e506e;padding:14px}
-.item{padding:10px 0;border-bottom:1px solid #12304a;display:flex;gap:10px;justify-content:space-between;align-items:center}
-.item small{display:block;color:#6f93ad}
-#talk{position:fixed;left:36px;top:100px;bottom:96px;width:min(360px,34vw);overflow-y:auto;display:flex;flex-direction:column;gap:12px}
-.msg{white-space:pre-wrap;overflow-wrap:anywhere}
-.msg:first-child{margin-top:auto}
-.user{color:#6fa8ff;text-align:right}
-.err{color:#ffbe5a}
-form{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(680px,90vw);display:flex;gap:10px}
-input{flex:1;background:#051221;border:1px solid #1e506e;border-radius:30px;color:#fff;padding:13px 22px;font:inherit;outline:none}
+#stage{position:fixed;left:50%;top:50%;width:1440px;height:900px;transform-origin:0 0;color:#cde4f0;font:15px/30px "DejaVu Sans Mono",Consolas,monospace}
+#stage>*{position:absolute}
+h1{left:48px;top:34px;color:#5ee6ff;font-size:30px;letter-spacing:14px;line-height:38px}
+#state{left:48px;top:74px;font-size:14px;color:#4a6e8c}
+#clock{right:48px;top:36px;font-size:40px;line-height:48px;color:#dcf5ff;text-align:right}
+#date{right:48px;top:86px;font-size:14px;color:#4a6e8c}
+.block{width:240px;white-space:nowrap}
+.block h2{font-size:13px;color:#5ee6ff;line-height:16px;padding-bottom:8px;border-bottom:1px solid #1e506e;margin-bottom:9px}
+.block div{overflow:hidden;text-overflow:ellipsis}
+.l{left:48px}.r{right:48px;text-align:right}
+.a{top:240px}.b{top:520px}
+.warn{color:#ffbe5a}.dim{color:#4a6e8c}
+#say{left:240px;width:960px;bottom:48px;max-height:32px;overflow-y:auto;text-align:center;font:22px/32px "DejaVu Sans","Segoe UI",sans-serif;color:#e1f5ff;white-space:pre-wrap;overflow-wrap:anywhere}
+#say.warn{color:#ffbe5a}
+form{left:420px;width:600px;bottom:10px}
+input{width:100%;background:none;border:0;border-bottom:1px solid #1e506e;color:#fff;text-align:center;font:14px/34px "DejaVu Sans Mono",Consolas,monospace;outline:none}
 input:focus{border-color:#5ee6ff}
+input::placeholder{color:#4a6e8c}
+nav{right:48px;bottom:30px}
+button{background:none;border:0;color:#4a6e8c;font:13px "DejaVu Sans Mono",Consolas,monospace;cursor:pointer;padding:4px 8px}
+button:hover,button.on{color:#5ee6ff}
+#stop{left:48px;bottom:30px;color:#ff7b8a}
+#panel{right:48px;top:140px;bottom:90px;width:380px;overflow-y:auto;display:none;background:#030b15f5;border-top:1px solid #5ee6ff;padding:10px 16px;z-index:2;font-size:13px;line-height:20px}
+.item{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #12304a;white-space:pre-wrap;overflow-wrap:anywhere}
+.item small{display:block;color:#4a6e8c}
+.item button{color:#5ee6ff}
 </style>
 <canvas id="c"></canvas>
-<header>
-  <div><h1>LUMO</h1><div id="state">ready</div></div>
-  <div><button data-tab="memories">MEMORY</button> <button data-tab="actions">LOG</button> <button id="stop">RUK JA</button></div>
-</header>
-<div id="talk"></div>
-<div id="panel"></div>
-<form id="f"><input id="q" autocomplete="off" placeholder="Lumo se kuch bhi pucho..."><button>BHEJO</button></form>
+<div id="stage">
+  <h1>LUMO</h1><div id="state">ready</div>
+  <div id="clock"></div><div id="date"></div>
+  <div class="block l a"><h2>SERVERS</h2><div class="dim">abhi connected nahi</div><div class="dim">(Phase 6)</div></div>
+  <div class="block l b"><h2>YAADEIN</h2><div id="mem"></div></div>
+  <div class="block r a"><h2>SYSTEM</h2><div id="sys"></div></div>
+  <div class="block r b"><h2>LUMO NE KIYA</h2><div id="did"></div></div>
+  <div id="say">"Peter, main ready hoon."</div>
+  <form id="f"><input id="q" autocomplete="off" placeholder="type karo aur Enter dabao"></form>
+  <button id="stop">RUK JA</button>
+  <nav><button data-tab="chats">CHAT</button><button data-tab="memories">MEMORY</button><button data-tab="actions">LOG</button></nav>
+  <div id="panel"></div>
+</div>
 <script>
 const $ = id => document.getElementById(id);
 let busy = false, tab = null;
 
-function add(text, cls) {
-  const d = document.createElement('div');
-  d.className = 'msg ' + cls;
-  d.textContent = text;
-  $('talk').appendChild(d);
-  $('talk').scrollTop = 1e9;
-}
+function say(text, warn) { $('say').textContent = text; $('say').className = warn ? 'warn' : ''; }
 async function call(name, ...args) {
   const r = await window.pywebview.api[name](...args);
-  if (!r.ok) add(r.error, 'err');
+  if (!r.ok) say(r.error, true);
   return r;
+}
+function fill(id, lines, empty) {
+  const list = lines.length ? lines : [[empty, 'dim']];
+  $(id).replaceChildren(...list.map(([text, cls]) => {
+    const d = document.createElement('div'); d.textContent = text; d.title = text; d.className = cls || ''; return d;
+  }));
+}
+async function side() {
+  const [s, m, a] = [await call('status'), await call('memories'), await call('actions')];
+  if (s.ok) fill('sys', [[s.data.key ? 'AI key lagi hai' : 'AI key nahi hai', s.data.key ? '' : 'warn'],
+    [s.data.model], ['aaj ' + s.data.used + ' / ' + s.data.limit + ' requests']]);
+  if (m.ok) fill('mem', m.data.slice(-3).reverse().map(x => [x.text]), 'abhi kuch nahi');
+  if (a.ok) fill('did', a.data.slice(0, 3).map(x => [x.what, x.undone ? 'dim' : '']), 'abhi kuch nahi');
 }
 $('f').onsubmit = async e => {
   e.preventDefault();
@@ -53,18 +75,17 @@ $('f').onsubmit = async e => {
   if (!text) return;
   if (busy && !/^(lumo )?ruk ja$/i.test(text)) return;
   $('q').value = '';
-  add(text, 'user');
   if (busy) return void call('stop');
-  busy = true; $('state').textContent = 'soch raha hoon...';
+  busy = true; $('state').textContent = 'soch raha hoon...'; say('...');
   try {
     const r = await call('send', text);
-    if (r.ok) add(r.data, 'lumo');
+    if (r.ok) say(r.data);
   } finally {
     busy = false; $('state').textContent = 'ready';
-    render();
+    await side(); render();
   }
 };
-$('stop').onclick = () => { call('stop'); $('state').textContent = busy ? 'rok raha hoon...' : 'ready'; };
+$('stop').onclick = () => { call('stop'); if (busy) $('state').textContent = 'rok raha hoon...'; };
 
 async function render() {
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -77,65 +98,80 @@ async function render() {
     const row = document.createElement('div');
     row.className = 'item';
     const info = document.createElement('div');
-    info.textContent = x.text || x.what;
+    info.textContent = (which === 'chats' ? (x.role === 'user' ? 'Tum: ' : 'Lumo: ') : '') + (x.text || x.what);
     const when = document.createElement('small');
     when.textContent = x.date.replace('T', ' ') + (x.undone ? '  (undo ho chuka)' : '');
     info.appendChild(when);
     row.appendChild(info);
-    if (which === 'memories' || (x.undo && !x.undone)) {
+    if (which === 'memories' || (which === 'actions' && x.undo && !x.undone)) {
       const b = document.createElement('button');
       b.textContent = which === 'memories' ? 'BHOOL JA' : 'UNDO';
-      b.onclick = async () => { await call(which === 'memories' ? 'forget' : 'undo', x.id); render(); };
+      b.onclick = async () => { await call(which === 'memories' ? 'forget' : 'undo', x.id); await side(); render(); };
       row.appendChild(b);
     }
     $('panel').appendChild(row);
   }
+  if (which === 'chats') $('panel').scrollTop = 1e9;
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = tab === b.dataset.tab ? null : b.dataset.tab; render(); });
+window.addEventListener('pywebviewready', side);
 
-window.addEventListener('pywebviewready', async () => {
-  const r = await call('chats');
-  if (r.ok) r.data.forEach(c => add(c.text, c.role));
-});
-
-// ---- ghoomta hologram globe (ek chakkar 24 second) ----
-const cv = $('c'), g = cv.getContext('2d');
-let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-const waves = Array.from({length: 6}, () => [[rnd()*2-1, rnd()*2-1, rnd()*2-1], 2.5 + rnd()*3, rnd()*6]);
-const dots = [];
-for (let i = 0; i < 4200; i++) {
-  const y = 1 - 2*(i+.5)/4200, r = Math.sqrt(1-y*y), t = i * Math.PI * (3 - Math.sqrt(5));
-  const p = [r*Math.cos(t), y, r*Math.sin(t)];
-  if (waves.reduce((s, [v, k, ph]) => s + Math.sin((p[0]*v[0]+p[1]*v[1]+p[2]*v[2])*k + ph), 0) > .7) dots.push(p);
+function clock() {
+  const d = new Date();
+  $('clock').textContent = d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});
+  $('date').textContent = d.toLocaleDateString('en-GB', {weekday: 'short', day: '2-digit', month: 'short'}).replace(',', '').toUpperCase();
 }
+clock(); setInterval(clock, 1000);
+
+// ---- wahi selected hologram globe: 1440x900 design, ek chakkar 24 second ----
+const cv = $('c'), g = cv.getContext('2d');
+const LAND = 'fffbdbdadad6d696b4b4b5a5ad2d2969694b4a5a5252d2929494b4a4a52525292949494a4a5a525292929494a4a4a52529292949484a4a52525292949494a4a42525292909494a4a4a52521292949484a4a52525292909494a4a4252529292949484a4a52521292949494a4a42525292909494a4a4a52521292949484a4a52525282909494a4a4a50529292941484a0a52525282949494a4a42505292929494a4a0a52525282949494a4a42525292929494a4a4a52525292949494a4a5a525292929494a4a4a5252d292949494a4a5a525292929494a4a4a5252d292949494a4a5a525292969494b4a4a5252d2929494b4a4a5a525292969494b4a4a5252d2929694b4a4a5a5252d2969494b4a5a5252d2929694b4a4a5a52d2d2969494b4a5a5a52d2929694b4b4a5a52d2d2969694b4a5a5a52d2d69694b4b4a5a5ad2d29696b4b4a5a5a52d2d69694b4b5a5a5ad2d29696b4b4b5a5a52d2d69696b4b5a5a5ad2d2d696b4b4b5a5ad2d3d69696b4f5a5a7ad2d6d69eb4b4f5a7adad3d69e9eb4f5a5a7ad3d7d69eb4f4f5a7afad3d69ebeb4f1e7a7ad3d7d69e34f5f5a78fbd3c69e3eb4f1e7af8d3c7de9e3cf1f1a78f3d3c69e3e74f1e78f8d3c7ce9e3cf1f3a78f3c7c79e3e74f1e78f8d3c78e3e2cf1f3a78b1c7c59e2c71f1638f9d3c58e3e2c7163878b1c5c58e2c71f1638b1b1c58e2e2c71638b8b1c5c58e2c7171638b1a1c58e2e2c71630b8b1c5850e2c7171638b1a5c58e2c2871638b8b1c5850e2c7161438b1a5c58e2c2871638b0a1c5852e2c7161438b1e7850e3c2871638f0a1c7873e2871e1c78f1e7870e3c38f1e38f0e3c7871c3871e1c78f0c7871e3c38f1c38f0e3c7871c38f1e1c78e0c7871e3c38f1c78f0e3c7061c38f1e1c78e2c3871e3838f1c78f0e3c7161c38f1e1c78e2c3871e3830f1c7870e3c7161e38f1c1878e2c3871e38b0f1c5860e3c7161e38f0c5878e2c3871e38b0f1c5862c3c7161e38f0c5878e2c3961e18b0f1c5862c3c7161eb0f0c5878e2c3961e18b0f585862c3c7161eb0f0c587ae2c3961e38b0f585862c3d7161eb0f0c587ac2c3961eb8b0f585a72c3d6161eb0f5c587ac2d3d61eb0b0f585a72c3d6169eb0f5e5a7ac2d3d61eb4b4f5a5af2d3d6969eb4f5a5a7ad2d7d69eb4b4f5a7af2d3d696beb4f5a5a7ad3d7d69eb4b5f5a7af2d3d69ebeb4f5a5afad3d7d69eb4b5f5a7afad7d69ebeb4f5a5afad3d7d6beb4f5f5afafad7d69ebeb5f5a7afad7d7d6beb4f5f5afafbd7d6bebeb5f5e7afad7d7debeb5f5f7afafbd7d6bebef5f5ffafbd7d7febebdf5f7afaffd7dfbebff5f5ffafbd7d7febefff5ffafbffd7ffbebff5f7ffafff7dffebffff7ffeffffd7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff';
+const dots = [];
+for (let i = 0; i < 9000; i++) {
+  if (!(parseInt(LAND[i >> 2], 16) >> (3 - i % 4) & 1)) continue;
+  const y = 1 - 2*(i+.5)/9000, r = Math.sqrt(1-y*y), t = i * Math.PI * (3 - Math.sqrt(5));
+  dots.push([r*Math.cos(t), y, r*Math.sin(t)]);
+}
+const CX = 720, CY = 430, R = 250, TAU = 2*Math.PI, TILT = 20*Math.PI/180;
 function draw(ms) {
-  const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1;
+  const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1, s = Math.min(w/1440, h/900);
+  $('stage').style.transform = `scale(${s}) translate(-50%,-50%)`;
   if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)) { cv.width = w*dpr; cv.height = h*dpr; }
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-  const cx = w/2, cy = h/2 - 14, R = Math.min(w*.17, h*.26), a = ms/24000*2*Math.PI, ti = .35;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  g.setTransform(dpr*s, 0, 0, dpr*s, dpr*(w-1440*s)/2, dpr*(h-900*s)/2);
+  const a = ms/24000*TAU;
   const proj = ([x, y, z]) => {
     const X = x*Math.cos(a) + z*Math.sin(a), Z = -x*Math.sin(a) + z*Math.cos(a);
-    return [cx + X*R, cy - (y*Math.cos(ti) - Z*Math.sin(ti))*R, y*Math.sin(ti) + Z*Math.cos(ti)];
+    return [CX + X*R, CY - (y*Math.cos(TILT) - Z*Math.sin(TILT))*R, y*Math.sin(TILT) + Z*Math.cos(TILT)];
   };
-  const glow = g.createRadialGradient(cx, cy, 0, cx, cy, R*1.7);
-  glow.addColorStop(0, busy ? '#0c6fa0aa' : '#084a7488'); glow.addColorStop(1, 'transparent');
-  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  const glow = g.createRadialGradient(CX, CY, 0, CX, CY, 420);
+  glow.addColorStop(0, busy ? '#0f6c9e' : '#0a4264'); glow.addColorStop(.6, busy ? '#0a4a70' : '#062a42'); glow.addColorStop(1, '#02060c00');
+  g.fillStyle = glow; g.fillRect(CX-420, CY-420, 840, 840);
+  const stroke = (p, q, color) => { g.strokeStyle = color; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); };
   g.lineWidth = 1;
-  const line = pts => { for (let i = 1; i < pts.length; i++) { const p = proj(pts[i-1]), q = proj(pts[i]);
-    g.strokeStyle = q[2] > 0 ? '#145a78' : '#071e30'; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); } };
-  const ring = f => Array.from({length: 73}, (_, i) => f(i/72*2*Math.PI));
-  for (const d of [-60, -30, 0, 30, 60]) { const l = d*Math.PI/180; line(ring(t => [Math.cos(l)*Math.cos(t), Math.sin(l), Math.cos(l)*Math.sin(t)])); }
-  for (let d = 0; d < 180; d += 30) { const l = d*Math.PI/180; line(ring(t => [Math.cos(t)*Math.cos(l), Math.sin(t), Math.cos(t)*Math.sin(l)])); }
-  for (const p of dots) { const [x, y, z] = proj(p), s = z > 0 ? 3 : 1.5;
-    g.fillStyle = `rgba(120,236,255,${z > 0 ? .3 + .7*z : .15})`; g.fillRect(x - s/2, y - s/2, s, s); }
-  g.shadowColor = '#5ee6ff'; g.shadowBlur = 24; g.strokeStyle = '#3cbee6'; g.lineWidth = 2;
-  g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke(); g.shadowBlur = 0;
-  for (const [rx, ry, rot, sp] of [[1.4, .3, -.25, 1], [1.26, .38, .42, -1]]) {
-    g.strokeStyle = '#2a7aa0'; g.lineWidth = 1; g.setLineDash([60, 12]);
-    g.beginPath(); g.ellipse(cx, cy, R*rx, R*ry, rot, 0, 7); g.stroke(); g.setLineDash([]);
-    const ex = Math.cos(a*sp)*R*rx, ey = Math.sin(a*sp)*R*ry;
-    g.fillStyle = '#e6ffff'; g.beginPath();
-    g.arc(cx + ex*Math.cos(rot) - ey*Math.sin(rot), cy + ex*Math.sin(rot) + ey*Math.cos(rot), 4, 0, 7); g.fill();
+  const line = f => { let p = proj(f(0)); for (let i = 1; i <= 120; i++) { const q = proj(f(i/120*TAU)); stroke(p, q, p[2] > 0 ? '#1b7496' : '#0a2a40'); p = q; } };
+  for (const d of [-60, -30, 0, 30, 60]) { const l = d*Math.PI/180; line(t => [Math.cos(l)*Math.cos(t), Math.sin(l), Math.cos(l)*Math.sin(t)]); }
+  for (let d = 0; d < 180; d += 30) { const l = d*Math.PI/180; line(t => [Math.cos(t)*Math.cos(l), Math.sin(t), Math.cos(t)*Math.sin(l)]); }
+  g.globalCompositeOperation = 'lighter';
+  for (const p of dots) {
+    const [x, y, z] = proj(p), v = z > 0 ? .25 + .75*z : .14;
+    if (z > 0) { g.fillStyle = `rgba(60,170,255,${v*.22})`; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); }
+    g.fillStyle = `rgba(120,240,255,${v})`; g.beginPath(); g.arc(x, y, z > 0 ? 2.1 : 1.1, 0, TAU); g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
+  g.shadowColor = '#5ee6ff'; g.shadowBlur = 22; g.strokeStyle = '#4fd8f5'; g.lineWidth = 2;
+  g.beginPath(); g.arc(CX, CY, R, 0, TAU); g.stroke(); g.shadowBlur = 0; g.lineWidth = 1;
+  for (const [rad, fl, deg, sp, color] of [[350, .22, -14, 1, '#2f7380'], [315, .30, 24, -1, '#14416e']]) {
+    const c = Math.cos(deg*Math.PI/180), n = Math.sin(deg*Math.PI/180);
+    const pt = t => { const x = rad*Math.cos(t), y = rad*fl*Math.sin(t); return [CX + x*c - y*n, CY + x*n + y*c]; };
+    const hidden = t => Math.sin(t) < 0 && Math.hypot(pt(t)[0]-CX, pt(t)[1]-CY) < R;
+    for (let i = 0; i < 240; i++) { const t = i/240*TAU; if (!hidden(t) && Math.floor(i/6) % 5) stroke(pt(t), pt(t + TAU/240), color); }
+    if (!hidden(a*sp)) { const [x, y] = pt(a*sp); g.fillStyle = '#e6ffff'; g.shadowBlur = 14; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill(); g.shadowBlur = 0; }
+  }
+  const sweep = ms/24000*360 % 360;
+  for (let i = 0; i < 360; i += 3) {
+    const t = i*Math.PI/180, l = i % 30 ? 6 : 14;
+    stroke([CX + 382*Math.cos(t), CY + 382*Math.sin(t)], [CX + (382+l)*Math.cos(t), CY + (382+l)*Math.sin(t)], (i - sweep + 360) % 360 < 60 ? '#5ee6ff' : '#183c54');
   }
   requestAnimationFrame(draw);
 }

@@ -38,6 +38,13 @@ class Api:
         self._brain.stop.set()
         return {"ok": True, "data": "Rok raha hoon."}
 
+    def status(self):
+        def read():
+            cfg = self._brain.config()
+            return {"key": bool(cfg["api_key"]), "model": cfg["model"],
+                    "used": self._brain.used_today(), "limit": cfg["daily_limit"]}
+        return self._safe(read)
+
     def chats(self):
         return self._safe(lambda: self._store.chats(limit=100))
 
