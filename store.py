@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+import threading
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -39,6 +40,7 @@ class Store:
         self.memory_file = self.root / "memory" / "memory.json"
         self.chat_file = self.root / "logs" / "chat.jsonl"
         self.log_file = self.root / "logs" / "actions.json"
+        self.lock = threading.RLock()  # guard aur chat alag threads se likhte hain
         self.turn = None  # abhi chal rahi baat-cheet (sawaal + jawab)
         self.home = Path.home().resolve()
 
@@ -140,7 +142,8 @@ class Store:
 
     def log(self, what, undo):
         entry = {"id": uuid.uuid4().hex[:8], "date": now(), "what": what, "undo": undo, "undone": False}
-        self._save(self.log_file, self.actions() + [entry])
+        with self.lock:
+            self._save(self.log_file, self.actions() + [entry])
         return entry
 
     def _backup(self, path):

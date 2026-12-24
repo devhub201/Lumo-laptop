@@ -17,7 +17,7 @@ h1{left:48px;top:34px;color:#5ee6ff;font-size:30px;letter-spacing:14px;line-heig
 .l{left:48px}.r{right:48px;text-align:right}
 .a{top:240px}.b{top:520px}
 .warn{color:#ffbe5a}.dim{color:#4a6e8c}
-#say{left:240px;width:960px;bottom:48px;max-height:32px;overflow-y:auto;text-align:center;font:22px/32px "DejaVu Sans","Segoe UI",sans-serif;color:#e1f5ff;white-space:pre-wrap;overflow-wrap:anywhere}
+#say{left:240px;width:960px;bottom:48px;max-height:64px;overflow-y:auto;text-align:center;font:22px/32px "DejaVu Sans","Segoe UI",sans-serif;color:#e1f5ff;white-space:pre-wrap;overflow-wrap:anywhere}
 #say.warn{color:#ffbe5a}
 form{left:420px;width:600px;bottom:10px}
 input{width:100%;background:none;border:0;border-bottom:1px solid #1e506e;color:#fff;text-align:center;font:14px/34px "DejaVu Sans Mono",Consolas,monospace;outline:none}
@@ -36,7 +36,7 @@ button:hover,button.on{color:#5ee6ff}
 <div id="stage">
   <h1>LUMO</h1><div id="state">ready</div>
   <div id="clock"></div><div id="date"></div>
-  <div class="block l a"><h2>SERVERS</h2><div class="dim">abhi connected nahi</div><div class="dim">(Phase 6)</div></div>
+  <div class="block l a"><h2>SERVERS</h2><div id="srv"></div></div>
   <div class="block l b"><h2>YAADEIN</h2><div id="mem"></div></div>
   <div class="block r a"><h2>SYSTEM</h2><div id="sys"></div></div>
   <div class="block r b"><h2>LUMO NE KIYA</h2><div id="did"></div></div>
@@ -121,7 +121,20 @@ async function render() {
   if (which === 'chats') $('panel').scrollTop = 1e9;
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = tab === b.dataset.tab ? null : b.dataset.tab; render(); });
-window.addEventListener('pywebviewready', side);
+async function tick() {
+  const r = await call('tick');
+  if (!r.ok) return;
+  fill('srv', r.data.servers.map(s => [s.name + '  ' + (r.data.paused ? 'guard band' : s.up === null ? 'check...' : s.up ? 'online' : 'OFFLINE'),
+    s.up === false ? 'warn' : '']), 'settings mein jodo');
+  if (r.data.notes.length && !busy) { say(r.data.notes.join('\n'), true); side(); }
+}
+window.addEventListener('pywebviewready', async () => {
+  await side();
+  const b = await call('briefing');
+  if (b.ok) say(b.data);
+  await tick();
+  setInterval(tick, 10000);
+});
 
 function clock() {
   const d = new Date();

@@ -5,6 +5,8 @@ import threading
 from pathlib import Path
 
 from brain import Brain
+from daily import briefing
+from guard import Guard
 from store import Store
 
 HERE = Path(__file__).resolve().parent
@@ -17,6 +19,7 @@ class Api:
         self._store = store or Store()
         self._brain = Brain(self._store)
         self._busy = threading.Lock()
+        self._guard = Guard(self._store, self._brain.config)
 
     def _safe(self, fn):
         try:
@@ -36,7 +39,16 @@ class Api:
 
     def stop(self):
         self._brain.stop.set()
+        self._guard.stop.set()  # app dobara kholne tak guard bhi band
         return {"ok": True, "data": "Rok raha hoon."}
+
+    def tick(self):
+        return self._safe(lambda: {
+            "servers": self._guard.status(), "paused": self._guard.stop.is_set(),
+            "notes": self._guard.take_alerts() + ["Reminder: " + r["text"] for r in self._brain.reminders.pop_due()]})
+
+    def briefing(self):
+        return self._safe(lambda: briefing(self._store, self._brain.reminders, self._guard.status()))
 
     def status(self):
         def read():
@@ -100,6 +112,7 @@ def main():
     window = webview.create_window("Lumo", str(HERE / "ui.html"), js_api=api, width=1280, height=800,
                                    min_size=(900, 600), background_color="#02060c")
     api._brain.confirm = lambda question: bool(window.create_confirmation_dialog("Lumo: confirm", question))
+    api._guard.start()
     webview.start()
 
 

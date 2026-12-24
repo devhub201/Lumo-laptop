@@ -1,4 +1,4 @@
-# Lumo — Phase 1 + Phase 3
+# Lumo — Phase 1, 3, 4, 5 (aadha), 6
 
 Laptop wala desktop app: chat, memory, action log, undo, RUK JA, ghoomta globe.
 
@@ -20,7 +20,7 @@ Laptop wala desktop app: chat, memory, action log, undo, RUK JA, ghoomta globe.
 - Lamba kaam do → RUK JA
 
 ## Abhi kya NAHI hai
-- Voice (Phase 2), coding agent (Phase 4)
+- Voice (Phase 2), Gmail, phone link, BoxPVP TPS, study/recording, 3D, offline
 - Memory encrypt nahi hai, plain files hain
 - RUK JA agle step ko rokta hai; chal rahi AI request khatam hone tak wait hota hai
 - Secrets chhupane wala filter har password nahi pakad sakta, password chat mein mat likho
@@ -39,3 +39,15 @@ Commands, home folder ki files, app/website kholna, web search (Gemini), screen 
 - Command se hua kaam UNDO nahi hota; UNDO sirf file tools ka hai
 - Secret files (.ssh, .env, keys) file tools nahi chhute, par command unhe padh sakti hai: confirm box dhyan se padho
 - Laptop pe abhi check karna baaki: confirm box, command rokna (Windows), app kholna, screen capture
+
+## Phase 4: coding
+"projects/myapp ke tests chala aur fix kar" jaisa bolo. Test file badalne se pehle confirm (command se badlaav yeh rok nahi pakadti).
+
+## Phase 5: briefing aur reminders
+"Kal 6 baje video ka reminder laga". App khula ho tabhi reminder dikhta hai.
+
+## Phase 6: server guard
+`settings.json` mein:
+`"servers": [{"name": "BoxPVP", "host": "1.2.3.4", "port": 25565, "fix_command": ""}]`
+Har minute port check. 2 baar fail pe `fix_command` (tumhari likhi, bina confirm) chalti hai, max 3 baar.
+Pehle test server pe aazmao. SSH key bina password wali honi chahiye. Laptop band = guard band.
