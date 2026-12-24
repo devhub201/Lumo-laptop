@@ -43,7 +43,7 @@ def _kill(proc):
 def run_command(command, cwd, stop, timeout=120):
     env = {k: v for k, v in os.environ.items() if k != "LUMO_API_KEY"}
     with tempfile.TemporaryFile() as out:
-        proc = subprocess.Popen(command, shell=True, cwd=cwd, env=env, stdout=out, stderr=subprocess.STDOUT,
+        proc = subprocess.Popen(command, shell=isinstance(command, str), cwd=cwd, env=env, stdout=out, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL, start_new_session=os.name != "nt")
         start, why = time.time(), None
         while proc.poll() is None:
