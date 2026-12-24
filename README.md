@@ -60,3 +60,10 @@ Lumo ke liye **alag** Gmail aur GitHub account banao. Apna personal mat do.
 - Sandbox: Docker chahiye. Default internet band (`sandbox_network: false`)
 - Mail bhejna aur GitHub pe likhna hamesha confirm. Bahar ka content padhne ke baad us turn mein auto mode band
 - Settings file mein password/token plain text hain; kisi ko mat bhejo
+
+### Sandbox VPS pe (optional)
+VPS pe Docker install karo aur laptop ki SSH key wahan daalo (password login se nahi chalega).
+Pehli baar terminal se `ssh user@ip` karke host accept karo. Phir settings.json:
+`"sandbox_ssh": "user@ip", "sandbox_ssh_port": 22`
+`projects/sandbox` ki files VPS ke `~/lumo-sandbox` mein jaati hain. Wahan bani files wapas nahi aati.
+Is VPS pe apna production (panel, bot, customers) mat rakho. Asli VPS pe abhi test nahi hua.

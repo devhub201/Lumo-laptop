@@ -27,6 +27,8 @@ DEFAULTS = {
     "gmail_app_password": "",
     "github_token": "",  # sirf Lumo ke repos ka access
     "sandbox_network": False,
+    "sandbox_ssh": "",  # VPS pe sandbox: "user@ip" (khaali = isi laptop pe)
+    "sandbox_ssh_port": 22,
     "servers": [],  # [{"name","host","port","fix_command"}]
     "command_mode": "ask",  # "ask": har badlaav wali command pe confirm. "auto": sirf risky pe
 }
@@ -180,10 +182,14 @@ class Brain:
             s.log(f"GitHub {method} {args['path']}", None)
             return redact(accounts.github(self.config(), method, args["path"], args["body"]))
         if name == "sandbox_run":
-            network = bool(self.config()["sandbox_network"])
+            cfg = self.config()
+            network = bool(cfg["sandbox_network"])
             if network and self.tainted:
                 self._ask(f"Internet wale sandbox mein chalau?\n{args['command']}")
             s.log(f"Sandbox: {redact(args['command'])}", None)
+            if cfg.get("sandbox_ssh"):
+                return redact(sandbox.run_remote(s, cfg["sandbox_ssh"], cfg.get("sandbox_ssh_port", 22),
+                                                 args["command"], network, self.stop))
             return redact(sandbox.run(s, args["command"], network, self.stop))
         if name.startswith("browser_"):
             return self._browse(name, args)

@@ -50,6 +50,14 @@ class Accounts(unittest.TestCase):
         self.assertIn("ALL", cmd)
         self.assertEqual(cmd[cmd.index("-v") + 1], "/x:/work")
 
+    def test_vps_sandbox_line_and_bad_host(self):
+        line = sandbox.remote_line("echo 'a b'; ls", False, "n")
+        self.assertIn('-v "$HOME/lumo-sandbox:/work"', line)
+        self.assertIn("--network none", line)
+        self.assertIn("""'echo '"'"'a b'"'"'; ls'""", line)  # poori command container ke andar
+        with self.assertRaisesRegex(ValueError, "user@ip"):
+            sandbox.run_remote(self.store, "-oProxyCommand=x", 22, "ls", False, None)
+
     def test_browser_opens_clicks_and_refuses_password(self):
         try:
             import playwright  # noqa
