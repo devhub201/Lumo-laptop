@@ -73,7 +73,7 @@ Docker ke andar chalta hai, isliye Lumo ki galti VPS ko nahi chhuegi.
 ```
 git clone https://github.com/devhub201/Lumo-laptop.git ~/Lumo-laptop
 # tests
-docker run --rm -v ~/Lumo-laptop:/app -w /app python:3.12-slim-bookworm sh -c "pip install -q playwright pillow && playwright install --with-deps chromium >/dev/null && python -B -m unittest -v"
+docker run --rm -v ~/Lumo-laptop:/app -w /app python:3.12-slim-bookworm sh -c "apt-get update -qq && apt-get install -y -qq libatomic1 >/dev/null && pip install -q playwright pillow && playwright install --with-deps chromium >/dev/null && python -B -m unittest -v"
 # baat karo
 read -rsp "Gemini key: " LUMO_API_KEY; export LUMO_API_KEY
 docker run -it --rm -e LUMO_API_KEY -v ~/Lumo-laptop:/app -v ~/lumo-data:/root/Lumo -w /app python:3.12-slim-bookworm python -B chat.py
