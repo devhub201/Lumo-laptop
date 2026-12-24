@@ -20,7 +20,7 @@ Laptop wala desktop app: chat, memory, action log, undo, RUK JA, ghoomta globe.
 - Lamba kaam do → RUK JA
 
 ## Abhi kya NAHI hai
-- Voice (Phase 2), phone link, BoxPVP TPS, study/recording, 3D, offline
+- Voice (Phase 2), phone link, study/recording, 3D, offline
 - Memory encrypt nahi hai, plain files hain
 - RUK JA agle step ko rokta hai; chal rahi AI request khatam hone tak wait hota hai
 - Secrets chhupane wala filter har password nahi pakad sakta, password chat mein mat likho
@@ -48,7 +48,7 @@ Commands, home folder ki files, app/website kholna, web search (Gemini), screen 
 
 ## Phase 6: server guard
 `settings.json` mein:
-`"servers": [{"name": "BoxPVP", "host": "1.2.3.4", "port": 25565, "fix_command": ""}]`
+`"servers": [{"name": "Mera server", "host": "1.2.3.4", "port": 25565, "fix_command": ""}]`
 Har minute port check. 2 baar fail pe `fix_command` (tumhari likhi, bina confirm) chalti hai, max 3 baar.
 Pehle test server pe aazmao. SSH key bina password wali honi chahiye. Laptop band = guard band.
 
