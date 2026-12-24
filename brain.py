@@ -21,6 +21,7 @@ DEFAULTS = {
     "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
     "model": "gemini-3.8-flash",
     "api_key": "",
+    "fallback_models": ["gemini-3.6-flash", "gemini-3.5-flash-lite"],  # main model busy ho toh
     "daily_limit": 200,
     "max_steps": 40,
     "gmail_address": "",  # Lumo ka ALAG account
@@ -94,6 +95,8 @@ class Brain:
         self.stop = threading.Event()
         self.confirm = lambda question: False  # UI na ho to har risky kaam mana
         self.images = []
+        self.model = None
+        self.notice = lambda text: None
         self.reminders = Reminders(store)
         self.browser = Browser(store.root / "browser")
         self.tainted = False  # is turn mein bahar ka content padha?
@@ -123,20 +126,36 @@ class Brain:
         if not cfg["api_key"]:
             raise RuntimeError(f"API key nahi hai. Yahan daalo: {self.config_file}")
         self._count_request(cfg["daily_limit"])
-        req = urllib.request.Request(
-            cfg["base_url"].rstrip("/") + "/chat/completions",
-            data=json.dumps({"model": cfg["model"], "messages": messages, "tools": TOOLS}).encode(),
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {cfg['api_key']}"})
-        try:
-            with urllib.request.urlopen(req, timeout=90) as res:
-                return json.load(res)["choices"][0]["message"]
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode(errors="replace")[:300]
-            raise RuntimeError(f"AI server error {exc.code}: {detail}") from exc
-        except urllib.error.URLError as exc:
-            raise RuntimeError(f"Internet ya server tak pahunch nahi: {exc.reason}") from exc
-        except TimeoutError as exc:
-            raise RuntimeError("AI ne 90 sec mein jawab nahi diya. Dobara try karo.") from exc
+        models = [self.model or cfg["model"]]
+        models += [m for m in cfg["fallback_models"] if m not in models]
+        error = "koi model nahi"
+        for model in models:
+            for attempt in (1, 2):
+                req = urllib.request.Request(
+                    cfg["base_url"].rstrip("/") + "/chat/completions",
+                    data=json.dumps({"model": model, "messages": messages, "tools": TOOLS}).encode(),
+                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {cfg['api_key']}"})
+                try:
+                    with urllib.request.urlopen(req, timeout=90) as res:
+                        message = json.load(res)["choices"][0]["message"]
+                    self.model = model  # isi turn mein yahi model chale
+                    return message
+                except urllib.error.HTTPError as exc:
+                    error = f"AI server error {exc.code}: {exc.read().decode(errors='replace')[:300]}"
+                    if exc.code not in (404, 429, 500, 503):
+                        raise RuntimeError(error) from exc
+                    busy = exc.code in (500, 503)
+                except TimeoutError:
+                    error, busy = "AI ne 90 sec mein jawab nahi diya.", False
+                except urllib.error.URLError as exc:
+                    raise RuntimeError(f"Internet ya server tak pahunch nahi: {exc.reason}") from exc
+                if not busy or attempt == 2:
+                    break
+                self.notice(f"{model} busy hai, dobara try...")
+                if self.stop.wait(3):
+                    raise RuntimeError("Ruk gaya.")
+            self.notice(f"{model} se jawab nahi mila, agla model...")
+        raise RuntimeError(error)
 
     def _browse(self, name, args):
         if name == "browser_open":
@@ -277,6 +296,7 @@ class Brain:
         self.stop.clear()
         self.images = []
         self.tainted = False
+        self.model = None
         history = self.store.chats(limit=16)
         self.store.turn = uuid.uuid4().hex[:8]
         self.store.add_chat("user", text)

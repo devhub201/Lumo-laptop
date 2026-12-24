@@ -20,6 +20,7 @@ def show_progress(brain):
         return run_tool(name, args)
 
     brain.call, brain.run_tool = shown_call, shown_tool
+    brain.notice = lambda text: print(f"  ! {text}", flush=True)
 
 
 def main():

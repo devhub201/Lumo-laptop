@@ -1,7 +1,11 @@
 """Gmail/GitHub rules, sandbox, browser tests."""
+import io
+import json
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
+from unittest import mock
 
 import accounts
 import sandbox
@@ -49,6 +53,24 @@ class Accounts(unittest.TestCase):
         self.assertIn("none", cmd)
         self.assertIn("ALL", cmd)
         self.assertEqual(cmd[cmd.index("-v") + 1], "/x:/work")
+
+    def test_busy_model_retries_then_falls_back(self):
+        tried, notes = [], []
+
+        def fake(req, timeout):
+            tried.append(json.loads(req.data)["model"])
+            if tried[-1] == "a":
+                raise urllib.error.HTTPError("u", 503, "busy", {}, io.BytesIO(b"high demand"))
+            return io.BytesIO(json.dumps({"choices": [{"message": {"content": "ok"}}]}).encode())
+
+        self.brain.config = lambda: {"api_key": "k", "model": "a", "fallback_models": ["b"],
+                                     "daily_limit": 5, "base_url": "http://x"}
+        self.brain.notice = notes.append
+        self.brain.stop.wait = lambda seconds: False
+        with mock.patch("urllib.request.urlopen", fake):
+            self.assertEqual(self.brain.call([])["content"], "ok")
+        self.assertEqual(tried, ["a", "a", "b"])
+        self.assertEqual(len(notes), 2)
 
     def test_vps_sandbox_line_and_bad_host(self):
         line = sandbox.remote_line("echo 'a b'; ls", False, "n")
