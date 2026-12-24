@@ -39,6 +39,7 @@ class Store:
         self.memory_file = self.root / "memory" / "memory.json"
         self.chat_file = self.root / "logs" / "chat.jsonl"
         self.log_file = self.root / "logs" / "actions.json"
+        self.turn = None  # abhi chal rahi baat-cheet (sawaal + jawab)
 
     # --- files ----------------------------------------------------------
     def _load(self, path):
@@ -65,7 +66,7 @@ class Store:
         return self._load(self.memory_file)
 
     def remember(self, text):
-        item = {"id": uuid.uuid4().hex[:8], "text": redact(text.strip()), "date": now()}
+        item = {"id": uuid.uuid4().hex[:8], "text": redact(text.strip()), "date": now(), "turn": self.turn}
         self._save(self.memory_file, self.memories() + [item])
         self.log(f"Yaad rakha: {item['text']}", {"type": "remember", "item": item["id"]})
         return item
@@ -83,13 +84,30 @@ class Store:
             if a.get("undo", {}).get("item") == item_id:
                 a["what"], a["undo"] = "Yaad (mita di gayi)", None
         self._save(self.log_file, actions)
+        # jis baat-cheet se yaad bani, aur jahan wahi line likhi hai, woh chat bhi mitao
+        text = match[0]["text"].lower()
+        turn = match[0].get("turn")
+        self._drop_chats(lambda c: (turn and c.get("turn") == turn) or text in c["text"].lower())
         self.log("Ek yaad mita di", None)
 
     # --- chat record ----------------------------------------------------
     def add_chat(self, role, text):
-        line = {"role": role, "text": redact(text), "date": now()}
+        line = {"role": role, "text": redact(text), "date": now(), "turn": self.turn}
         with self.chat_file.open("a", encoding="utf-8") as f:
             f.write(json.dumps(line, ensure_ascii=False) + "\n")
+
+    def _drop_chats(self, gone):
+        if not self.chat_file.exists():
+            return
+        keep = [c for c in self.chats() if not gone(c)]
+        tmp = self.chat_file.with_suffix(".tmp")
+        tmp.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in keep), encoding="utf-8")
+        os.replace(tmp, self.chat_file)
+
+    def delete_turn(self, turn):
+        if not turn:
+            raise ValueError("Is purani chat ko alag se nahi mita sakte.")
+        self._drop_chats(lambda c: c.get("turn") == turn)
 
     def chats(self, limit=None):
         if not self.chat_file.exists():

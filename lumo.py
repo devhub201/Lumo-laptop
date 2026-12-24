@@ -48,6 +48,11 @@ class Api:
     def chats(self):
         return self._safe(lambda: self._store.chats(limit=100))
 
+    def delete_chat(self, turn):
+        if self._busy.locked():
+            return {"ok": False, "error": "Kaam chal raha hai, khatam hone do."}
+        return self._safe(lambda: self._store.delete_turn(turn))
+
     def memories(self):
         return self._safe(self._store.memories)
 

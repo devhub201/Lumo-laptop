@@ -34,6 +34,16 @@ class Phase1(unittest.TestCase):
         self.assertEqual(self.store.memories(), [])
         self.assertNotIn("gupt baat", self.store.log_file.read_text(encoding="utf-8"))
 
+    def test_forget_also_removes_source_chat(self):
+        brain = Brain(self.store)
+        replies = [{"content": "haan"}, call("remember", text="Peter ko chai pasand hai"), {"content": "Yaad rakha"}]
+        brain.call = lambda messages: replies.pop(0)
+        brain.reply("node ka kya hua")
+        brain.reply("mujhe adrak wali chai pasand hai")
+        self.store.forget(self.store.memories()[0]["id"])
+        left = [c["text"] for c in self.store.chats()]
+        self.assertEqual(left, ["node ka kya hua", "haan"])
+
     def test_undo_edit_new_file_and_trash(self):
         s = self.store
         s.write_file("a.txt", "one")

@@ -109,6 +109,13 @@ async function render() {
       b.onclick = async () => { await call(which === 'memories' ? 'forget' : 'undo', x.id); await side(); render(); };
       row.appendChild(b);
     }
+    if (which === 'chats' && x.turn) {
+      const b = document.createElement('button');
+      b.textContent = 'MITAO';
+      b.title = 'Yeh sawaal aur uska jawab dono mitenge';
+      b.onclick = async () => { if ((await call('delete_chat', x.turn)).ok) say('Woh chat mita di.'); render(); };
+      row.appendChild(b);
+    }
     $('panel').appendChild(row);
   }
   if (which === 'chats') $('panel').scrollTop = 1e9;

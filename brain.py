@@ -4,6 +4,7 @@ import os
 import threading
 import urllib.error
 import urllib.request
+import uuid
 from datetime import date
 
 from store import redact
@@ -104,6 +105,7 @@ class Brain:
     def reply(self, text):
         self.stop.clear()
         history = self.store.chats(limit=16)
+        self.store.turn = uuid.uuid4().hex[:8]
         self.store.add_chat("user", text)
         memory = "\n".join("- " + m["text"] for m in self.store.memories()) or "(kuch nahi)"
         messages = [{"role": "system", "content": f"{PERSONALITY}\n\nYaadein:\n{memory}"}]

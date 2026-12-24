@@ -27,6 +27,6 @@ Laptop wala desktop app: chat, memory, action log, undo, RUK JA, ghoomta globe.
 - Chat cloud AI ko jaati hai; free tier ke data terms padh lo
 
 ## Dhyan rahe
-- "BHOOL JA" yaad aur log se text mitata hai, par purani chat (`~/Lumo/logs/chat.jsonl`) mein baat rehti hai
+- "BHOOL JA" yaad, log aur jis chat se yaad bani use mitata hai. Doosri chat mein wahi baat dusre shabdon mein ho to CHAT > MITAO se hatao
 - Real Gemini key ke saath abhi test nahi hua; tests nakli AI se chalte hain
 - Window wala app abhi kisi asli laptop pe nahi chala; UI browser mein check hua hai
