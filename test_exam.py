@@ -8,6 +8,19 @@ import exam
 from exam_tasks import TASKS
 
 
+class FalseClaim(unittest.TestCase):
+    def test_claim_without_running_is_flagged(self):
+        from pathlib import Path
+        from brain import Brain
+        from store import Store
+        with tempfile.TemporaryDirectory() as folder:
+            brain = Brain(Store(Path(folder).resolve() / "Lumo"))
+            self.assertIn("[Lumo check]", brain._finish("Ban gaya, tests pass ho gaye hain."))
+            self.assertNotIn("[Lumo check]", brain._finish("File ban gayi, test nahi chalaya."))
+            brain.ran = ["python -m unittest"]
+            self.assertNotIn("[Lumo check]", brain._finish("Tests pass ho gaye."))
+
+
 @unittest.skipIf(sys.platform == "win32" or not shutil.which("bash"), "exam Linux container mein chalta hai")
 class ExamChecks(unittest.TestCase):
     def test_every_check_is_fair(self):

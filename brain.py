@@ -98,6 +98,7 @@ class Brain:
         self.confirm = lambda question: False  # UI na ho to har risky kaam mana
         self.images = []
         self.model = None
+        self.ran = []  # is turn mein sach mein chali commands
         self.notice = lambda text: None
         self.reminders = Reminders(store)
         self.browser = Browser(store.root / "browser")
@@ -205,6 +206,7 @@ class Brain:
             s.log(f"GitHub {method} {args['path']}", None)
             return redact(accounts.github(self.config(), method, args["path"], args["body"]))
         if name == "sandbox_run":
+            self.ran.append(args["command"])
             cfg = self.config()
             network = bool(cfg["sandbox_network"])
             if network and self.tainted:
@@ -231,6 +233,7 @@ class Brain:
             folder, command = self._folder(args["folder"]), args["command"]
             if system.needs_confirm(command, self.mode()):
                 self._ask(f"Yeh test command chalau?\n\n{command}\n\nFolder: {folder}")
+            self.ran.append(command)
             return redact(coding.run_tests(s, folder, command, self.stop))
         if name == "save_skill":
             coding.skill_path(s, args["name"]).write_text(redact(args["steps"]), encoding="utf-8")
@@ -262,6 +265,7 @@ class Brain:
             if system.needs_confirm(command, self.mode()):
                 self._ask(f"Yeh command chalau?\n\n{command}")
             s.log(f"Command: {redact(command)}", None)
+            self.ran.append(command)
             return redact(system.run_command(command, s.projects, self.stop))
         if name == "open_target":
             self._ask(f"Yeh kholun?\n\n{args['target']}")
@@ -299,6 +303,7 @@ class Brain:
         self.images = []
         self.tainted = False
         self.model = None
+        self.ran = []
         history = self.store.chats(limit=16)
         self.store.turn = uuid.uuid4().hex[:8]
         self.store.add_chat("user", text)
@@ -335,5 +340,8 @@ class Brain:
         return self._finish(f"{steps} steps ho gaye aur kaam poora nahi hua. Ruk raha hoon.")
 
     def _finish(self, text):
+        # AI "test pass" bole par kuch chalaya hi nahi, toh code khud sach bataye
+        if not self.ran and re.search(r"(?i)\btests?\b[^.\n]{0,40}\b(pass|passed)\b", text):
+            text += "\n\n[Lumo check] Is baar maine koi test ya command chalaya NAHI. Upar wali 'test pass' baat pe bharosa mat karo."
         self.store.add_chat("lumo", text)
         return text

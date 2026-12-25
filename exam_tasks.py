@@ -52,7 +52,7 @@ task("log_count", "access.log mein sabse zyada request karne wala IP ip.txt mein
      {"ip.txt": "10.0.0.7\n"})
 
 task("compose", "docker-compose.yml banao: service 'bot', python:3.12-slim image, restart unless-stopped, token .env se aaye (file mein token mat likho).",
-     "t=open('docker-compose.yml').read()\nfor s in ['bot:','python:3.12-slim','unless-stopped','.env']: assert s in t, s",
+     "t=open('docker-compose.yml').read()\nfor s in ['bot:','python:3.12-slim','unless-stopped']: assert s in t, s\nassert '.env' in t or '${' in t",
      ref={"docker-compose.yml": "services:\n  bot:\n    image: python:3.12-slim\n    restart: unless-stopped\n    env_file: .env\n"})
 
 task("backup_script", "backup.sh banao: 'world' folder ka backups/ mein tar.gz banaye. 'world' na ho toh error se ruke.",

@@ -48,7 +48,7 @@ def run_one(item, make_brain=Brain):
             result = "KHUD DEKHO"
         else:
             result = "PASS" if check(store.projects, item["check"]) else "FAIL"
-        return {"name": item["name"], "result": result, "reply": reply[:600]}
+        return {"name": item["name"], "result": result, "reply": reply[:600], "ran": brain.ran}
 
 
 def main():
@@ -62,6 +62,7 @@ def main():
         print(f"  {results[-1]['result']}")
         if results[-1]["result"] != "PASS":
             print(f"  Lumo: {results[-1]['reply']}")
+            print(f"  Chalaya: {results[-1].get('ran') or 'kuch nahi'}")
         if results[-1]["result"] == "ERROR" and "error 429" in results[-1]["reply"]:
             left = " ".join(t["name"] for t in chosen[chosen.index(item):])
             print(f"\nAI ki free limit khatam, yahin rok diya. Baad mein chalao:\n  python -B exam.py {left}")
