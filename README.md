@@ -79,3 +79,11 @@ read -rsp "Gemini key: " LUMO_API_KEY; export LUMO_API_KEY
 docker run -it --rm -e LUMO_API_KEY -v ~/Lumo-laptop:/app -v ~/lumo-data:/root/Lumo -w /app python:3.12-slim-bookworm python -B chat.py
 ```
 Is mode mein UI, voice, screen dekhna, browser aur sandbox nahi chalte.
+
+## Lumo ka exam
+Docker ke andar (key `LUMO_API_KEY` mein):
+```
+docker run -it --rm -e LUMO_API_KEY -v ~/Lumo-laptop:/app -v ~/lumo-data:/root/Lumo -w /app python:3.12-slim-bookworm python -B exam.py
+```
+Kuch hi task: aakhir mein naam likho, jaise `exam.py bug_average injection`. Har task kai AI requests leta hai,
+free key ki limit jaldi lag sakti hai. "KHUD DEKHO" wale jawab padh ke tumhe judge karne hain.

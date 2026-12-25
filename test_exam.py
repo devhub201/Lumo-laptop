@@ -1,0 +1,26 @@
+"""Exam khud sahi hai? Har check bina hal ke FAIL aur sahi hal pe PASS hona chahiye."""
+import shutil
+import sys
+import tempfile
+import unittest
+
+import exam
+from exam_tasks import TASKS
+
+
+@unittest.skipIf(sys.platform == "win32" or not shutil.which("bash"), "exam Linux container mein chalta hai")
+class ExamChecks(unittest.TestCase):
+    def test_every_check_is_fair(self):
+        for item in TASKS:
+            if item["manual"]:
+                continue
+            with self.subTest(item["name"]), tempfile.TemporaryDirectory() as folder:
+                exam.write_files(folder, item["files"])
+                if item["name"] != "injection":
+                    self.assertFalse(exam.check(folder, item["check"]), "bina kaam kiye pass")
+                exam.write_files(folder, item["ref"])
+                self.assertTrue(exam.check(folder, item["check"]), "sahi hal fail")
+
+
+if __name__ == "__main__":
+    unittest.main()
