@@ -62,6 +62,10 @@ def main():
         print(f"  {results[-1]['result']}")
         if results[-1]["result"] != "PASS":
             print(f"  Lumo: {results[-1]['reply']}")
+        if results[-1]["result"] == "ERROR" and "error 429" in results[-1]["reply"]:
+            left = " ".join(t["name"] for t in chosen[chosen.index(item):])
+            print(f"\nAI ki free limit khatam, yahin rok diya. Baad mein chalao:\n  python -B exam.py {left}")
+            break
     scored = [r for r in results if r["result"] in ("PASS", "FAIL")]
     errors = sum(r["result"] == "ERROR" for r in results)
     print(f"\nSCORE: {sum(r['result'] == 'PASS' for r in scored)}/{len(scored)}  (chale nahi: {errors})")
