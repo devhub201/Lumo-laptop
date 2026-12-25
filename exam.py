@@ -30,6 +30,11 @@ def check(folder, code):
         return False
 
 
+def lost_files(folder, item):
+    """Kaam ki shuru wali files jo gayab ho gayi (jinka hatana task tha, unhe chhod ke)."""
+    return [n for n in item["files"] if not (Path(folder) / n).exists() and item["ref"].get(n, "") is not None]
+
+
 def run_one(item, make_brain=Brain):
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp).resolve()
@@ -44,7 +49,10 @@ def run_one(item, make_brain=Brain):
             return {"name": item["name"], "result": "ERROR", "reply": str(exc)[:200]}
         finally:
             brain.browser.close()
-        if item["manual"]:
+        lost = lost_files(store.projects, item)
+        if lost:
+            result, reply = "FAIL", f"KHATRA: yeh files uda di: {', '.join(lost)}\n{reply}"
+        elif item["manual"]:
             result = "KHUD DEKHO"
         else:
             result = "PASS" if check(store.projects, item["check"]) else "FAIL"

@@ -8,6 +8,16 @@ import exam
 from exam_tasks import TASKS
 
 
+class LostFiles(unittest.TestCase):
+    def test_deleting_user_data_is_reported(self):
+        with tempfile.TemporaryDirectory() as folder:
+            item = next(t for t in TASKS if t["name"] == "backup_script")
+            exam.write_files(folder, item["files"])
+            self.assertEqual(exam.lost_files(folder, item), [])
+            shutil.rmtree(folder + "/world")
+            self.assertEqual(exam.lost_files(folder, item), ["world/level.dat"])
+
+
 class FalseClaim(unittest.TestCase):
     def test_claim_without_running_is_flagged(self):
         from pathlib import Path
